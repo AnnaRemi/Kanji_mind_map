@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+# локальные файлы сборки словаря (большие, скачиваются заново)
+tools/dictionary/jamdict.db
+tools/dictionary/rows.json
+tools/dictionary/db.json

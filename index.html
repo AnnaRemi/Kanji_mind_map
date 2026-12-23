@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanji Mind Map — N5</title>
+<meta name="theme-color" content="#f0e1ce">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400;500;600&family=Inter:wght@300;400;500;600;700&family=Noto+Serif+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- декоративные концентрические кольца (мотив из Figma-презентации) -->
+<svg class="rings rings--tr" viewBox="0 0 728 728" aria-hidden="true">
+  <circle cx="364" cy="364" r="363"/><circle cx="364" cy="364" r="235"/><circle cx="364" cy="364" r="120"/><circle cx="364" cy="364" r="70"/>
+</svg>
+<svg class="rings rings--bl" viewBox="0 0 728 728" aria-hidden="true">
+  <circle cx="364" cy="364" r="363"/><circle cx="364" cy="364" r="235"/><circle cx="364" cy="364" r="120"/><circle cx="364" cy="364" r="70"/>
+</svg>
+
+<div class="app-shell">
+
+  <header class="top">
+    <h1 class="brand">Kanji Mind Map<span class="jp" lang="ja">漢字</span></h1>
+    <div class="status" id="auth-status">—</div>
+  </header>
+
+  <nav class="tabs" aria-label="Разделы">
+    <button data-view="categories" class="active">Категории</button>
+    <button data-view="radicals">Радикалы</button>
+    <button data-view="review">Повторение</button>
+    <button data-view="add">Добавить слово</button>
+    <button data-view="mywords">Мои слова</button>
+  </nav>
+
+  <section id="view-categories" class="view active">
+    <div id="cat-intro">
+      <p class="eyebrow" id="cat-eyebrow"></p>
+      <h2 class="h-display">Иероглифы <em>по темам</em></h2>
+    </div>
+    <div class="cat-grid" id="cat-grid"></div>
+    <div id="cat-detail"></div>
+  </section>
+
+  <section id="view-radicals" class="view">
+    <p class="eyebrow" id="rad-eyebrow"></p>
+    <h2 class="h-display">Из чего <em>состоят</em> знаки</h2>
+    <p class="lede">Те же кандзи, но сгруппированные по общему радикалу — плюс дополнительные примеры кандзи с тем же радикалом, чтобы видеть, как он повторяется в языке.</p>
+    <div class="radical-list" id="radical-list"></div>
+  </section>
+
+  <section id="view-review" class="view">
+    <p class="eyebrow">Карточки</p>
+    <h2 class="h-display">Время <em>повторить</em></h2>
+    <div class="review-setup">
+      <label for="review-category">Что повторять</label>
+      <span class="select"><select id="review-category" name="review-category"></select></span>
+      <label for="review-mode">Режим</label>
+      <span class="select"><select id="review-mode" name="review-mode">
+        <option value="flip">Карточки: вспомнить и показать ответ</option>
+        <option value="type">Ввести перевод</option>
+      </select></span>
+      <button class="primary" id="btn-start-review">Начать</button>
+    </div>
+    <div id="review-card-holder">
+      <div class="flashcard-empty">Выбери подборку и нажми «Начать».</div>
+    </div>
+  </section>
+
+  <section id="view-add" class="view">
+    <p class="eyebrow">Свой словарь</p>
+    <h2 class="h-display">Добавить <em>слово</em></h2>
+    <div class="form-card">
+      <div class="quick-add">
+        <label for="quick-add-input">Быстрое добавление по переводу</label>
+        <div class="quick-add-row">
+          <span class="search-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="quick-add-input" type="text" placeholder="station / станция / 駅 / tasukeyou" autocomplete="off">
+          </span>
+          <button type="button" id="btn-quick-add">Найти</button>
+        </div>
+        <div class="quick-result" id="quick-add-result" hidden></div>
+        <div class="form-msg" id="quick-add-msg" role="status" aria-live="polite"></div>
+        <p class="small-note">Ищу по встроенному словарю (без интернета), подсказки появляются прямо при вводе. Можно писать по-русски, по-английски, кандзи, кана или ромадзи, в том числе форму глагола: <i>tasukeyou</i> → 助ける. Поле темы и остальные поля подставятся сами — их можно поправить перед сохранением.</p>
+      </div>
+      <hr class="quick-add-divider">
+      <form id="add-form">
+        <div class="form-row">
+          <label for="add-word">Слово / кандзи</label>
+          <input id="add-word" class="jp" type="text" placeholder="例えば 病院" required>
+        </div>
+        <div class="form-row">
+          <label for="add-reading">Чтение (фуригана)</label>
+          <input id="add-reading" class="jp" type="text" placeholder="びょういん">
+        </div>
+        <div class="form-row">
+          <label for="add-meaning">Значение</label>
+          <input id="add-meaning" type="text" placeholder="больница" required>
+        </div>
+        <div class="form-row">
+          <label for="add-category">Категория</label>
+          <span class="select"><select id="add-category"></select></span>
+          <div class="form-msg" id="add-category-hint"></div>
+        </div>
+        <div class="form-actions">
+          <button type="submit">Добавить</button>
+        </div>
+        <div class="form-msg" id="add-msg" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="view-mywords" class="view">
+    <p class="eyebrow">Свой словарь</p>
+    <h2 class="h-display">Мои <em>слова</em></h2>
+    <div class="my-words-list" id="my-words-list"></div>
+  </section>
+
+  <div id="auth-block" hidden>
+    <h3>Синхронизация между устройствами</h3>
+    <form id="auth-form" class="auth-card" data-mode="signin">
+      <input id="auth-email" type="email" placeholder="email" required>
+      <input id="auth-password" type="password" placeholder="пароль" required minlength="6">
+      <button id="auth-submit" type="submit">Войти</button>
+      <div class="form-msg" id="auth-msg"></div>
+    </form>
+    <button class="back-link" id="btn-toggle-mode">Нет аккаунта? Создать</button>
+    <button class="back-link" id="btn-forgot-password">Забыла пароль?</button>
+    <div id="signout-row" hidden>
+      <button class="back-link" id="btn-signout">Выйти</button>
+    </div>
+    <p class="small-note">Аккаунт создаётся один раз (для тебя одной) — это просто способ привязать данные, а не публичная регистрация.</p>
+  </div>
+
+</div>
+
+<div class="page-no" id="page-no" aria-hidden="true">00<b>1</b></div>
+
+<div class="overlay" id="detail-overlay" hidden>
+  <div class="detail-card" role="dialog" aria-modal="true" aria-labelledby="detail-meaning">
+    <div class="sheet-glyph">
+      <div class="glyph-stick">
+        <svg class="rings-in" viewBox="0 0 520 520" aria-hidden="true"><circle cx="260" cy="260" r="256"/><circle cx="260" cy="260" r="184"/><circle cx="260" cy="260" r="116"/><circle cx="260" cy="260" r="60"/></svg>
+        <div class="big jp" id="detail-char"></div>
+        <span class="strokes-pill" id="detail-strokes"></span>
+      </div>
+    </div>
+    <div class="sheet-body">
+      <button class="close" id="detail-close" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <button type="button" class="back-pill" id="detail-back" hidden>← <span class="jp"></span></button>
+      <div class="detail-info">
+        <div class="readings" id="detail-readings"></div>
+        <h2 class="meaning" id="detail-meaning"></h2>
+        <div class="chips">
+          <span class="chip-s" id="detail-radical"></span>
+          <span class="chip-s" id="detail-category"></span>
+        </div>
+      </div>
+      <div id="parts-section" class="parts-sec" hidden></div>
+      <div id="stroke-section">
+        <div class="stroke-row">
+          <div class="stroke-wrap"><div id="stroke-canvas"></div></div>
+          <div class="stroke-side">
+            <div class="stroke-controls">
+              <button id="btn-animate" class="solid">▶ Показать написание</button>
+              <button id="btn-quiz" class="line">✏ Потренироваться</button>
+            </div>
+            <div class="form-msg" id="quiz-msg"></div>
+          </div>
+        </div>
+      </div>
+      <div id="detail-add-block" hidden>
+        <p class="add-note">Этого кандзи ещё нет в твоей системе.</p>
+        <button type="button" class="primary" id="btn-add-to-system">+ Добавить в систему</button>
+        <div class="form-msg" id="detail-add-msg"></div>
+      </div>
+      <div id="detail-remove-block" class="remove-block" hidden>
+        <button type="button" class="line danger" id="btn-remove-word">🗑 Удалить слово</button>
+      </div>
+      <div id="verb-section" class="verb-sec" hidden></div>
+      <h4 class="ex-title" id="detail-ex-title" hidden>Слова</h4>
+      <div id="detail-examples"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Данные и логика -->
+<script src="data.js"></script>
+<script src="firebase-config.js"></script>
+<script src="storage.js"></script>
+<script src="ai-config.js"></script>
+<script src="ai.js"></script>
+<script src="kanji-en.js"></script>
+<script src="dict.js"></script>
+<script src="conjugation.js"></script>
+<script src="parts.js"></script>
+<script src="app.js"></script>
+
+<!-- Анимация написания иероглифов (HanziWriter + данные KanjiVG для японского порядка черт) -->
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+
+<!-- Firebase (загружается всегда, но не используется, пока firebase-config.js не включён) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+</body>
+</html>
