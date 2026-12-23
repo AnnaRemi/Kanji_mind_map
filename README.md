@@ -41,8 +41,8 @@
 ## Быстрый старт
 
 ```bash
-git clone <адрес этого репозитория>
-cd kanji-mind-map
+git clone https://github.com/AnnaRemi/Kanji_mind_map.git
+cd Kanji_mind_map
 # вариант 1: просто открыть index.html в браузере
 # вариант 2: локальный сервер
 python3 -m http.server 8000     # и открыть http://localhost:8000
