@@ -2,9 +2,19 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kanji Mind Map — N5</title>
 <meta name="theme-color" content="#f0e1ce">
+<meta name="description" content="Кандзи и слова по темам, анимация написания, спряжение глаголов, словарь и тренировка — работает офлайн.">
+<!-- приложение (PWA) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kanji Map">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400;500;600&family=Inter:wght@300;400;500;600;700&family=Noto+Serif+JP:wght@300;400;500&display=swap" rel="stylesheet">
@@ -24,7 +34,10 @@
 
   <header class="top">
     <h1 class="brand">Kanji Mind Map<span class="jp" lang="ja">漢字</span></h1>
-    <div class="status" id="auth-status">—</div>
+    <div class="top-right">
+      <button type="button" class="install-btn" id="btn-install" hidden>⤓ Установить приложение</button>
+      <div class="status" id="auth-status">—</div>
+    </div>
   </header>
 
   <nav class="tabs" aria-label="Разделы">
@@ -200,6 +213,7 @@
 <script src="conjugation.js"></script>
 <script src="parts.js"></script>
 <script src="app.js"></script>
+<script src="pwa.js"></script>
 
 <!-- Анимация написания иероглифов (HanziWriter + данные KanjiVG для японского порядка черт) -->
 <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
