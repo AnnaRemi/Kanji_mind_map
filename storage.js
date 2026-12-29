@@ -28,8 +28,12 @@ const Storage = (() => {
   const userDoc = () => db.collection("users").doc(uid);
 
   function initFirebase() {
-    const cfg = window.FIREBASE_CONFIG;
-    if (!cfg || !cfg.enabled || !cfg.apiKey) return;
+    // принимаем и наш формат (window.FIREBASE_CONFIG с enabled), и «сырой» фрагмент из консоли Firebase (const firebaseConfig = {...})
+    let cfg = window.FIREBASE_CONFIG;
+    if ((!cfg || !cfg.apiKey) && typeof firebaseConfig !== "undefined" && firebaseConfig && firebaseConfig.apiKey) {
+      cfg = { enabled: true, ...firebaseConfig };
+    }
+    if (!cfg || cfg.enabled === false || !cfg.apiKey) return;
     if (typeof firebase === "undefined") {
       console.warn("Firebase SDK не загружен, работаю в офлайн-режиме.");
       return;
