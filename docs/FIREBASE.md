@@ -96,3 +96,10 @@
 Не синхронизируются только кэши (примеры спряжения, выбранный режим повторения).
 
 Подойдёт и «сырой» фрагмент из консоли Firebase (`const firebaseConfig = {...};`), вставленный в `firebase-config.js` как есть, — сайт распознает его сам.
+
+## Вход через Google
+
+В консоли Firebase: **Authentication → Sign-in method → Google → Enable** (укажи свою почту поддержки → Save).
+Затем **Authentication → Settings → Authorized domains** — добавь адрес, где открыт сайт (например, `твой-сайт.netlify.app`;
+`localhost` и `<проект>.firebaseapp.com` уже есть). Без этого Google вернёт ошибку `unauthorized-domain`.
+Вход по email и паролю при этом остаётся как запасной вариант.

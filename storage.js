@@ -64,6 +64,19 @@ const Storage = (() => {
   function signUp(email, password) {
     return auth.createUserWithEmailAndPassword(email, password);
   }
+  // Вход через Google. Во всплывающем окне; если окно недоступно (iPhone-приложение, блокировщик) — через переход на страницу Google.
+  async function signInWithGoogle() {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    try {
+      return await auth.signInWithPopup(provider);
+    } catch (e) {
+      if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) {
+        return auth.signInWithRedirect(provider);
+      }
+      throw e;
+    }
+  }
   function signOut() {
     return auth.signOut();
   }
@@ -285,7 +298,7 @@ const Storage = (() => {
 
   return {
     initFirebase, isCloudEnabled, isSignedIn, getCloudState, getUser,
-    signIn, signUp, signOut, resetPassword, setAuthListener,
+    signIn, signUp, signInWithGoogle, signOut, resetPassword, setAuthListener,
     getProgress, setProgress,
     getCustomWords, addCustomWord, deleteCustomWord, getHidden, hideBuiltin, unhideBuiltin,
     getCustomCategories, addCustomCategory,

@@ -1050,6 +1050,7 @@ function renderAuthStatus(user) {
     document.getElementById("signout-row").setAttribute("hidden", "");
     document.getElementById("btn-toggle-mode").setAttribute("hidden", "");
     document.getElementById("btn-forgot-password").setAttribute("hidden", "");
+    document.getElementById("google-row").setAttribute("hidden", "");
     if (note) note.textContent = "Синхронизация на этом сайте не включена: чтобы слова были видны на всех устройствах, нужно один раз подключить бесплатную базу Firebase (инструкция — docs/FIREBASE.md) и вписать ключи в firebase-config.js.";
     return;
   }
@@ -1062,8 +1063,12 @@ function renderAuthStatus(user) {
       ? "Слова, прогресс и скрытые знаки синхронизируются между всеми устройствами, где ты вошла в эту запись."
       : st === "error" ? "Не удалось связаться с облаком — данные сохранены на устройстве и отправятся позже. Проверь интернет и правила Firestore (docs/FIREBASE.md)." : "";
     document.getElementById("auth-form").setAttribute("hidden", "");
+    document.getElementById("google-row").setAttribute("hidden", "");
+    document.getElementById("btn-toggle-mode").setAttribute("hidden", "");
+    document.getElementById("btn-forgot-password").setAttribute("hidden", "");
     document.getElementById("signout-row").removeAttribute("hidden");
   } else {
+    document.getElementById("google-row").removeAttribute("hidden");
     el.textContent = "Не вошла · данные только на этом устройстве";
     if (note) note.textContent = "Войди в свою запись (на каждом устройстве одну и ту же) — слова появятся везде. Слова, добавленные на этом устройстве, подтянутся в запись автоматически.";
     document.getElementById("auth-form").removeAttribute("hidden");
@@ -1071,16 +1076,38 @@ function renderAuthStatus(user) {
   }
 }
 
+const AUTH_ERRORS = {
+  "auth/unauthorized-domain": "Этот адрес сайта не добавлен в Firebase: Authentication → Settings → Authorized domains → добавь домен сайта (например, твой-сайт.netlify.app).",
+  "auth/operation-not-allowed": "Этот способ входа не включён в Firebase: Authentication → Sign-in method → включи Google (или Email/Password).",
+  "auth/popup-closed-by-user": "Окно входа закрыто — попробуй ещё раз.",
+  "auth/cancelled-popup-request": "Окно входа закрыто — попробуй ещё раз.",
+  "auth/network-request-failed": "Нет связи с интернетом.",
+  "auth/invalid-credential": "Неверный email или пароль.",
+  "auth/wrong-password": "Неверный email или пароль.",
+  "auth/user-not-found": "Такой записи нет — нажми «Нет аккаунта? Создать».",
+  "auth/email-already-in-use": "Такая запись уже есть — нажми «Уже есть аккаунт? Войти».",
+  "auth/weak-password": "Пароль слишком короткий (минимум 6 символов).",
+};
+const authErrorText = (err) => AUTH_ERRORS[err && err.code] || (err && err.message) || "Не получилось войти.";
+
 function bindAuthForm() {
   const form = document.getElementById("auth-form");
   if (!form) return;
+  const gbtn = document.getElementById("btn-google");
+  gbtn.addEventListener("click", () => {
+    const msg = document.getElementById("google-msg");
+    msg.textContent = ""; gbtn.disabled = true;
+    Storage.signInWithGoogle()
+      .catch((err) => { msg.textContent = authErrorText(err); })
+      .finally(() => { gbtn.disabled = false; });
+  });
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const email = document.getElementById("auth-email").value.trim();
     const pass = document.getElementById("auth-password").value;
     const mode = form.dataset.mode || "signin";
     const action = mode === "signup" ? Storage.signUp(email, pass) : Storage.signIn(email, pass);
-    action.catch((err) => { document.getElementById("auth-msg").textContent = err.message; });
+    action.catch((err) => { document.getElementById("auth-msg").textContent = authErrorText(err); });
   });
   document.getElementById("btn-toggle-mode").addEventListener("click", () => {
     const isSignup = form.dataset.mode === "signup";
@@ -1100,6 +1127,6 @@ function bindAuthForm() {
       .then(() => {
         msg.textContent = `Письмо со ссылкой для сброса пароля отправлено на ${email} — проверь почту.`;
       })
-      .catch((err) => { msg.textContent = err.message; });
+      .catch((err) => { msg.textContent = authErrorText(err); });
   });
 }
