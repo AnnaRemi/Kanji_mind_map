@@ -502,3 +502,7 @@ button.danger{ color:var(--rasp, #d2386c); border-color:currentColor; }
 /* кнопка «Удалить / Убрать» в карточке */
 .remove-block button{ padding:9px 18px; border-radius:var(--r-pill); border:1.5px solid currentColor; background:transparent; font:inherit; font-size:14px; cursor:pointer; transition:background .2s,color .2s; }
 .remove-block button:hover{ background:var(--rasp, #d2386c); border-color:var(--rasp, #d2386c); color:#fff; }
+
+header.top .status[role=button]{ cursor:pointer; }
+header.top .status[role=button]:hover{ color:var(--ink); }
+.auth-note{ margin:0 0 14px; max-width:60ch; font-size:14px; color:var(--ink-faint); line-height:1.5; }

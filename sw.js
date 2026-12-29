@@ -9,7 +9,7 @@
    • Firebase и любые запросы не-GET в кэш не попадают.
    Чтобы принудительно сбросить кэш у всех — измени VERSION.
    =========================================================== */
-const VERSION = "v8";
+const VERSION = "v9";
 const CORE = `kanji-core-${VERSION}`;
 const RUNTIME = `kanji-runtime-${VERSION}`;
 

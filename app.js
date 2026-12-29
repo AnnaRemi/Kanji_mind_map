@@ -150,6 +150,17 @@ document.addEventListener("DOMContentLoaded", () => {
   Storage.initFirebase();
   Storage.setAuthListener(renderAuthStatus);
   renderAuthStatus(null);
+  // статус в шапке — ссылка на блок входа
+  const st = document.getElementById("auth-status");
+  st.setAttribute("role", "button"); st.tabIndex = 0; st.title = "Аккаунт и синхронизация";
+  const goAuth = () => document.getElementById("auth-block").scrollIntoView({ behavior: "smooth", block: "center" });
+  st.addEventListener("click", goAuth);
+  st.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goAuth(); } });
+  // данные пришли из облака (другое устройство): обновляем экран
+  document.addEventListener("storage-synced", () => {
+    refreshAfterWordChange();
+    renderAuthStatus(Storage.getUser());
+  });
 
   document.querySelectorAll("nav.tabs button").forEach((b) => {
     b.addEventListener("click", () => showView(b.dataset.view));
@@ -1030,18 +1041,31 @@ function renderMyWords() {
 /* ---------------- Auth (optional cloud sync) ---------------- */
 function renderAuthStatus(user) {
   const el = document.getElementById("auth-status");
+  const block = document.getElementById("auth-block");
+  const note = document.getElementById("auth-note");
+  block.removeAttribute("hidden");
   if (!Storage.isCloudEnabled()) {
-    el.textContent = "Локальный режим (данные только в этом браузере)";
-    document.getElementById("auth-block").setAttribute("hidden", "");
+    el.textContent = "Локальный режим · данные только в этом браузере";
+    document.getElementById("auth-form").setAttribute("hidden", "");
+    document.getElementById("signout-row").setAttribute("hidden", "");
+    document.getElementById("btn-toggle-mode").setAttribute("hidden", "");
+    document.getElementById("btn-forgot-password").setAttribute("hidden", "");
+    if (note) note.textContent = "Синхронизация на этом сайте не включена: чтобы слова были видны на всех устройствах, нужно один раз подключить бесплатную базу Firebase (инструкция — docs/FIREBASE.md) и вписать ключи в firebase-config.js.";
     return;
   }
-  document.getElementById("auth-block").removeAttribute("hidden");
+  document.getElementById("btn-toggle-mode").removeAttribute("hidden");
+  document.getElementById("btn-forgot-password").removeAttribute("hidden");
   if (user) {
-    el.textContent = `Синхронизировано (${user.email})`;
+    const st = Storage.getCloudState();
+    el.textContent = st === "live" ? `Синхронизировано · ${user.email}` : st === "error" ? `Ошибка синхронизации · ${user.email}` : `Подключаюсь… · ${user.email}`;
+    if (note) note.textContent = st === "live"
+      ? "Слова, прогресс и скрытые знаки синхронизируются между всеми устройствами, где ты вошла в эту запись."
+      : st === "error" ? "Не удалось связаться с облаком — данные сохранены на устройстве и отправятся позже. Проверь интернет и правила Firestore (docs/FIREBASE.md)." : "";
     document.getElementById("auth-form").setAttribute("hidden", "");
     document.getElementById("signout-row").removeAttribute("hidden");
   } else {
-    el.textContent = "Бэкенд подключён, но ты не вошла";
+    el.textContent = "Не вошла · данные только на этом устройстве";
+    if (note) note.textContent = "Войди в свою запись (на каждом устройстве одну и ту же) — слова появятся везде. Слова, добавленные на этом устройстве, подтянутся в запись автоматически.";
     document.getElementById("auth-form").removeAttribute("hidden");
     document.getElementById("signout-row").setAttribute("hidden", "");
   }
